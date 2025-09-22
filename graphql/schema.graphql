@@ -1,0 +1,269 @@
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+
+type Query {
+    "Get the currently authenticated user."
+    me: User @auth
+    projects: [Project!]! @field(resolver: "App\\GraphQL\\Resolvers\\ProjectsResolver@projects")
+    project(id: ID!): Project @field(resolver: "App\\GraphQL\\Resolvers\\ProjectDetailResolver@project")
+    task(id: ID!): Task @field(resolver: "App\\GraphQL\\Resolvers\\TaskDetailResolver@task")
+    projectStats: ProjectStats @field(resolver: "App\\GraphQL\\Resolvers\\ProjectStatsResolver@stats")
+    epics(projectId: ID!, status: String): [Epic!]! @field(resolver: "App\\GraphQL\\Resolvers\\ProjectEpicsResolver@epics")
+    epic(id: ID!): Epic @field(resolver: "App\\GraphQL\\Resolvers\\EpicDetailResolver@epic")
+    sprints(epicId: ID!, status: String): [Sprint!]! @field(resolver: "App\\GraphQL\\Resolvers\\EpicSprintsResolver@sprints")
+    users: [User!]! @field(resolver: "App\\GraphQL\\Resolvers\\UsersResolver@users")
+    projectUsers(projectId: ID!): [User!]! @field(resolver: "App\\GraphQL\\Resolvers\\ProjectUsersResolver@users")
+    tasks(epicId: ID!, status: String, sprintId: ID): [Task!]! @field(resolver: "App\\GraphQL\\Resolvers\\EpicTasksResolver@tasks")
+    projectTasks(projectId: ID!): [Task!]! @field(resolver: "App\\GraphQL\\Resolvers\\ProjectTasksResolver@tasks")
+    timeEntries(task_id: ID!): [TimeEntry!]! @field(resolver: "App\\GraphQL\\Resolvers\\TimeEntryResolver@list")
+    projectUsersTime(project_id: ID!, month: String): [User!]! @field(resolver: "App\\GraphQL\\Resolvers\\ProjectUsersResolver@usersTime")
+    sprint(id: ID!): Sprint @field(resolver: "App\\GraphQL\\Resolvers\\SprintDetailResolver@sprint")
+    tasksBySprint(sprintId: ID!, status: String): [Task!]! @field(resolver: "App\\GraphQL\\Resolvers\\SprintTasksResolver@tasksBySprint")
+    taskComments(task_id: ID!): [TaskComment!]! @field(resolver: "App\\GraphQL\\Resolvers\\TaskCommentsResolver@taskComments")
+    notifications(user_id: ID!): [Notification!]! @field(resolver: "App\\GraphQL\\Resolvers\\NotificationResolver@forUser")
+    myAssignedTasks: [Task!]! @field(resolver: "App\\GraphQL\\Resolvers\\UsersResolver@myAssignedTasks")
+}
+
+"Account of a person who uses this application."
+type User {
+    "Unique primary key."
+    id: ID!
+
+    "Non-unique name."
+    name: String!
+
+    "Unique email address."
+    email: String!
+
+    "When the email was verified."
+    email_verified_at: DateTime
+
+    "When the account was created."
+    created_at: DateTime!
+
+    "When the account was last updated."
+    updated_at: DateTime!
+
+    totalTimeTracked: Int
+}
+
+"Login payload including token and user info."
+type LoginPayload {
+    token: String!
+    user: User!
+}
+
+input ProjectInput {
+  name: String!
+  description: String
+  status: String!
+  user_ids: [ID!]!
+}
+
+type Project {
+  id: ID!
+  user_id: ID!
+  name: String!
+  description: String
+  status: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  completed_at: DateTime
+  user: User!
+  users: [User!]!
+  tasks_count: Int!
+  tasks_completed: Int!
+}
+
+type ProjectStats {
+  active: Int!
+  completed: Int!
+  total: Int!
+}
+
+input EpicInput {
+  name: String!
+  short_description: String
+  description: String
+  priority: String!
+  start_date: String
+  end_date: String
+  project_id: ID!
+  estimated_hours: Float
+}
+
+input EpicUpdateInput {
+  name: String!
+  short_description: String
+  description: String
+  priority: String!
+  status: String!
+  start_date: String
+  end_date: String
+  estimated_hours: Float
+}
+
+input SprintInput {
+  name: String!
+  description: String
+  start_date: String
+  end_date: String
+  project_id: ID!
+  epic_id: ID!
+}
+
+input TaskInput {
+  title: String!
+  short_description: String
+  description: String
+  priority: String!
+  estimated_hours: Float
+  due_date: String
+  project_id: ID!
+  epic_id: ID
+  sprint_id: ID
+  assignee_id: ID
+}
+
+input TaskUpdateInput {
+  title: String
+  short_description: String
+  description: String
+  priority: String
+  estimated_hours: Float
+  due_date: String
+  status: String
+  assignee_id: ID
+  sprint_id: ID
+}
+
+type Epic {
+  id: ID!
+  user_id: ID!
+  project_id: ID!
+  name: String!
+  description: String
+  short_description: String
+  priority: String!
+  start_date: String
+  end_date: String
+  status: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  tasks_count: Int!
+  sprints_count: Int!
+  tasks_completed: Int!
+  project: Project!
+  user: User!
+  sprints: [Sprint!]!
+  estimated_hours: Float
+}
+
+type Sprint {
+  id: ID!
+  project_id: ID!
+  epic_id: ID!
+  name: String!
+  description: String
+  start_date: String
+  end_date: String
+  completed_at: String
+  status: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  project: Project!
+  epic: Epic!
+  tasks: [Task!]!
+}
+
+type Task {
+  id: ID!
+  project_id: ID!
+  epic_id: ID
+  sprint_id: ID
+  user_id: ID!
+  assignee_id: ID
+  order: Int
+  title: String!
+  short_description: String
+  description: String
+  priority: String!
+  estimated_hours: Float
+  due_date: String
+  completed_at: String
+  status: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  project: Project!
+  epic: Epic
+  sprint: Sprint
+  owner: User!
+  assignee: User
+  comments: [TaskComment!]!
+}
+
+type TimeEntry {
+  id: ID!
+  task_id: ID!
+  duration: Int!
+  description: String
+  user: User!
+  created_at: DateTime!
+  updated_at: DateTime!
+}
+
+input TimeEntryInput {
+  task_id: ID!
+  duration: Int!
+  description: String
+}
+
+input SprintUpdateInput {
+  name: String
+  description: String
+  start_date: String
+  end_date: String
+  status: String
+}
+
+type TaskComment {
+  id: ID!
+  task_id: ID!
+  user_id: ID!
+  content: String!
+  created_at: DateTime!
+  updated_at: DateTime!
+  user: User!
+}
+
+type Notification {
+  id: ID!
+  sender: User!
+  receiver: User!
+  project: Project
+  message: String!
+  read_at: DateTime
+  created_at: DateTime!
+  updated_at: DateTime!
+}
+
+extend type Mutation {
+    "Login a user and return a token."
+    login(email: String!, password: String!): LoginPayload @field(resolver: "App\\GraphQL\\Mutations\\AuthMutator@login")
+    createProject(input: ProjectInput!): Project @guard @field(resolver: "App\\GraphQL\\Mutations\\ProjectMutator@create")
+    updateProject(id: ID!, input: ProjectInput!): Project @guard @field(resolver: "App\\GraphQL\\Mutations\\ProjectMutator@update")
+    createEpic(input: EpicInput!): Epic @guard @field(resolver: "App\\GraphQL\\Mutations\\EpicMutator@create")
+    updateEpic(id: ID!, input: EpicUpdateInput!): Epic @guard @field(resolver: "App\\GraphQL\\Mutations\\EpicMutator@update")
+    createSprint(input: SprintInput!): Sprint @guard @field(resolver: "App\\GraphQL\\Mutations\\SprintMutator@create")
+    createTask(input: TaskInput!): Task @guard @field(resolver: "App\\GraphQL\\Mutations\\TaskMutator@create")
+    updateTaskStatusAndOrder(id: ID!, status: String!, order: Int!): Task @guard @field(resolver: "App\\GraphQL\\Mutations\\TaskMutator@updateStatusAndOrder")
+    updateTask(id: ID!, input: TaskUpdateInput!): Task @guard @field(resolver: "App\\GraphQL\\Mutations\\TaskMutator@update")
+    createTimeEntry(input: TimeEntryInput!): TimeEntry @field(resolver: "App\\GraphQL\\Mutations\\TaskMutator@createTimeEntry")
+    deleteTimeEntry(id: ID!): Boolean! @field(resolver: "App\\GraphQL\\Mutations\\TaskMutator@deleteTimeEntry")
+    deleteTask(id: ID!): Boolean! @field(resolver: "App\\GraphQL\\Mutations\\TaskMutator@delete")
+    deleteSprint(id: ID!): Boolean! @field(resolver: "App\\GraphQL\\Mutations\\SprintMutator@delete")
+    deleteEpic(id: ID!): Boolean! @field(resolver: "App\\GraphQL\\Mutations\\EpicMutator@delete")
+    deleteProject(id: ID!): Boolean! @field(resolver: "App\\GraphQL\\Mutations\\ProjectMutator@delete")
+    updateSprint(id: ID!, input: SprintUpdateInput!): Sprint @guard @field(resolver: "App\\GraphQL\\Mutations\\SprintMutator@update")
+    addTaskComment(task_id: ID!, content: String!): TaskComment! @field(resolver: "App\\GraphQL\\Mutations\\TaskCommentMutator@addTaskComment")
+    markAllNotificationsAsRead(user_id: ID!): Int! @field(resolver: "App\\GraphQL\\Resolvers\\NotificationResolver@markAllAsRead")
+}

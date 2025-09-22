@@ -1,0 +1,13 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-BtewQ4T_.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/ts/main.tsx": {
+    "file": "assets/main-BPhlc6s1.js",
+    "name": "main",
+    "src": "resources/ts/main.tsx",
+    "isEntry": true
+  }
+}
